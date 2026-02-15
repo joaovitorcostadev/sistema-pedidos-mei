@@ -1,0 +1,39 @@
+# Dependências
+node_modules/
+package-lock.json
+
+# Arquivos de ambiente
+.env
+.env.local
+.env.production
+
+# Arquivos de log
+logs/
+*.log
+npm-debug.log*
+
+# Diretórios de sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos de IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Arquivos de teste
+coverage/
+.nyc_output/
+
+# Build
+dist/
+build/
+
+# MongoDB local
+data/
+mongodata/
+
+# Arquivos temporários
+tmp/
+temp/
+*.tmp

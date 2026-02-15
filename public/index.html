@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestão de Pedidos - MEI</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.95;
+      }
+
+      /* Cards */
+      .card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        margin-bottom: 30px;
+        transition: transform 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+      }
+
+      .card h2 {
+        color: #333;
+        font-size: 1.5em;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .card h2 i {
+        color: #667eea;
+      }
+
+      /* Formulário */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .input-group {
+        position: relative;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 500;
+        font-size: 0.9em;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+      }
+
+      .input-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .input-group input::placeholder {
+        color: #aaa;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 14px 30px;
+        border-radius: 10px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto;
+        display: block;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      /* Estatísticas */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .stat-card h3 {
+        font-size: 0.9em;
+        color: #555;
+        margin-bottom: 10px;
+      }
+
+      .stat-number {
+        font-size: 2.2em;
+        font-weight: 700;
+        color: #333;
+      }
+
+      /* Lista de Pedidos */
+      .filtros {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .filtro-btn {
+        padding: 8px 20px;
+        border: none;
+        border-radius: 25px;
+        background: #f0f0f0;
+        color: #666;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      .filtro-btn:hover {
+        background: #e0e0e0;
+      }
+
+      .filtro-btn.active {
+        background: #667eea;
+        color: white;
+      }
+
+      .pedidos-lista {
+        list-style: none;
+      }
+
+      .pedido-item {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .pedido-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      .pedido-status {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+      }
+
+      .status-andamento {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .status-concluido {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-cancelado {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .pedido-acoes {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn-acoes {
+        padding: 8px 15px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      .btn-concluir {
+        background: #28a745;
+        color: white;
+      }
+
+      .btn-concluir:hover {
+        background: #218838;
+      }
+
+      .btn-cancelar {
+        background: #dc3545;
+        color: white;
+      }
+
+      .btn-cancelar:hover {
+        background: #c82333;
+      }
+
+      .btn-remover {
+        background: #6c757d;
+        color: white;
+      }
+
+      .btn-remover:hover {
+        background: #5a6268;
+      }
+
+      /* Loading */
+      .loading {
+        text-align: center;
+        padding: 30px;
+        color: #666;
+      }
+
+      .loading::after {
+        content: "";
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        margin-left: 10px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+      }
+
+      .empty-state i {
+        font-size: 3em;
+        margin-bottom: 15px;
+        color: #ddd;
+      }
+
+      /* Toast Notification */
+      .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: white;
+        border-radius: 10px;
+        padding: 15px 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+      }
+
+      .toast.show {
+        transform: translateX(0);
+      }
+
+      .toast.success {
+        border-left: 4px solid #28a745;
+      }
+
+      .toast.error {
+        border-left: 4px solid #dc3545;
+      }
+
+      /* Responsividade */
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 2em;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .pedido-item {
+          flex-direction: column;
+          gap: 15px;
+          text-align: center;
+        }
+
+        .pedido-info {
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .pedido-acoes {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h1>📦 Sistema de Gestão de Pedidos</h1>
+        <p>Controle todos os seus pedidos de forma simples e eficiente</p>
+      </div>
+
+      <!-- Estatísticas -->
+      <div class="stats-grid" id="stats">
+        <div class="stat-card">
+          <h3>Total de Pedidos</h3>
+          <div class="stat-number" id="totalPedidos">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Em Andamento</h3>
+          <div class="stat-number" id="totalAndamento">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Concluídos</h3>
+          <div class="stat-number" id="totalConcluidos">0</div>
+        </div>
+      </div>
+
+      <!-- Card do Formulário -->
+      <div class="card">
+        <h2>
+          <span>➕</span>
+          Novo Pedido
+        </h2>
+        <form id="formPedido">
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="cliente">Nome do Cliente</label>
+              <input
+                type="text"
+                id="cliente"
+                placeholder="Ex: João Silva"
+                required
+                autocomplete="off"
+              />
+            </div>
+            <div class="input-group">
+              <label for="produto">Produto/Serviço</label>
+              <input
+                type="text"
+                id="produto"
+                placeholder="Ex: Site Profissional"
+                required
+                autocomplete="off"
+              />
+            </div>
+            <div class="input-group">
+              <label for="quantidade">Quantidade</label>
+              <input
+                type="number"
+                id="quantidade"
+                placeholder="Ex: 1"
+                min="1"
+                value="1"
+                required
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Adicionar Pedido</button>
+        </form>
+      </div>
+
+      <!-- Card da Lista de Pedidos -->
+      <div class="card">
+        <h2>
+          <span>📋</span>
+          Pedidos Ativos
+        </h2>
+
+        <!-- Filtros -->
+        <div class="filtros">
+          <button class="filtro-btn active" onclick="filtrarPedidos('todos')">
+            Todos
+          </button>
+          <button class="filtro-btn" onclick="filtrarPedidos('andamento')">
+            Em Andamento
+          </button>
+          <button class="filtro-btn" onclick="filtrarPedidos('concluido')">
+            Concluídos
+          </button>
+        </div>
+
+        <!-- Lista de Pedidos -->
+        <div id="listaPedidosContainer">
+          <ul class="pedidos-lista" id="listaPedidos"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+      // Elementos do DOM
+      const form = document.getElementById("formPedido");
+      const listaPedidos = document.getElementById("listaPedidos");
+      const toast = document.getElementById("toast");
+
+      let filtroAtual = "todos";
+      let pedidosCache = [];
+
+      // Função para mostrar notificação
+      function mostrarToast(mensagem, tipo = "success") {
+        toast.textContent = mensagem;
+        toast.className = `toast ${tipo} show`;
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 3000);
+      }
+
+      // Função para atualizar estatísticas
+      function atualizarEstatisticas(pedidos) {
+        const total = pedidos.length;
+        const andamento = pedidos.filter(
+          (p) => p.status === "Em andamento",
+        ).length;
+        const concluidos = pedidos.filter(
+          (p) => p.status === "Concluído",
+        ).length;
+
+        document.getElementById("totalPedidos").textContent = total;
+        document.getElementById("totalAndamento").textContent = andamento;
+        document.getElementById("totalConcluidos").textContent = concluidos;
+      }
+
+      // Função para filtrar pedidos
+      function filtrarPedidos(filtro) {
+        filtroAtual = filtro;
+
+        // Atualizar botões ativos
+        document.querySelectorAll(".filtro-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.target.classList.add("active");
+
+        carregarPedidos();
+      }
+
+      // Função para carregar pedidos
+      async function carregarPedidos() {
+        try {
+          listaPedidos.innerHTML =
+            '<div class="loading">Carregando pedidos...</div>';
+
+          const res = await fetch("/api/pedidos/lista");
+          const pedidos = await res.json();
+          pedidosCache = pedidos;
+
+          atualizarEstatisticas(pedidos);
+
+          // Aplicar filtro
+          let pedidosFiltrados = pedidos;
+          if (filtroAtual === "andamento") {
+            pedidosFiltrados = pedidos.filter(
+              (p) => p.status === "Em andamento",
+            );
+          } else if (filtroAtual === "concluido") {
+            pedidosFiltrados = pedidos.filter((p) => p.status === "Concluído");
+          }
+
+          if (pedidosFiltrados.length === 0) {
+            listaPedidos.innerHTML = `
+                        <div class="empty-state">
+                            <div>📭</div>
+                            <p>Nenhum pedido encontrado</p>
+                        </div>
+                    `;
+            return;
+          }
+
+          listaPedidos.innerHTML = pedidosFiltrados
+            .map(
+              (p) => `
+                    <li class="pedido-item" data-id="${p._id}">
+                        <div class="pedido-info">
+                            <strong>${p.cliente}</strong>
+                            <span>${p.produto}</span>
+                            <span class="pedido-status ${p.status === "Em andamento" ? "status-andamento" : "status-concluido"}">
+                                ${p.status}
+                            </span>
+                            <span>Qtd: ${p.quantidade}</span>
+                        </div>
+                        <div class="pedido-acoes">
+                            ${
+                              p.status === "Em andamento"
+                                ? `
+                                <button class="btn-acoes btn-concluir" onclick="concluirPedido('${p._id}')">
+                                    ✓ Concluir
+                                </button>
+                            `
+                                : ""
+                            }
+                            <button class="btn-acoes btn-remover" onclick="deletarPedido('${p._id}')">
+                                🗑️ Remover
+                            </button>
+                        </div>
+                    </li>
+                `,
+            )
+            .join("");
+        } catch (error) {
+          console.error("Erro ao carregar pedidos:", error);
+          listaPedidos.innerHTML =
+            '<div class="empty-state">Erro ao carregar pedidos</div>';
+        }
+      }
+
+      // Função para concluir pedido
+      async function concluirPedido(id) {
+        try {
+          const res = await fetch(`/api/pedidos/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "Concluído" }),
+          });
+
+          if (res.ok) {
+            mostrarToast("Pedido concluído com sucesso!", "success");
+            carregarPedidos();
+          }
+        } catch (error) {
+          mostrarToast("Erro ao concluir pedido", "error");
+        }
+      }
+
+      // Função para deletar pedido
+      async function deletarPedido(id) {
+        if (!confirm("Tem certeza que deseja remover este pedido?")) return;
+
+        try {
+          const res = await fetch(`/api/pedidos/${id}`, {
+            method: "DELETE",
+          });
+
+          if (res.ok) {
+            mostrarToast("Pedido removido com sucesso!", "success");
+            carregarPedidos();
+          }
+        } catch (error) {
+          mostrarToast("Erro ao remover pedido", "error");
+        }
+      }
+
+      // Evento do formulário
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const cliente = document.getElementById("cliente").value.trim();
+        const produto = document.getElementById("produto").value.trim();
+        const quantidade = document.getElementById("quantidade").value;
+
+        if (!cliente || !produto) {
+          mostrarToast("Preencha todos os campos obrigatórios", "error");
+          return;
+        }
+
+        const pedido = {
+          cliente,
+          produto,
+          quantidade: parseInt(quantidade),
+          status: "Em andamento",
+        };
+
+        try {
+          const res = await fetch("/api/pedidos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(pedido),
+          });
+
+          if (res.ok) {
+            mostrarToast("Pedido adicionado com sucesso!", "success");
+            form.reset();
+            document.getElementById("quantidade").value = "1";
+            carregarPedidos();
+          }
+        } catch (error) {
+          mostrarToast("Erro ao adicionar pedido", "error");
+        }
+      });
+
+      // Carregar pedidos ao iniciar
+      carregarPedidos();
+    </script>
+  </body>
+</html>
