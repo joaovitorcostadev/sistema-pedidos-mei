@@ -56,7 +56,7 @@ sistema-pedidos-mei/
 1. **Clone o repositório**
 
 ```bash
-git clone https://github.com/SEU-USUARIO/sistema-pedidos-mei.git
+git clone https://github.com/joaovitorcostadev/sistema-pedidos-mei.git
 cd sistema-pedidos-mei
 ```
 
